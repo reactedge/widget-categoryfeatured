@@ -1,7 +1,18 @@
 {
   "id": "categoryfeatured",
   "widget": "categoryfeatured",
-  "description": "Displays featured category links with images in a responsive, browsable layout.",
+  "description": "Promote categories, subcategories, products, CMS pages and external websites through responsive visual navigation cards.",
+  "useCases": [
+    "Display the featured section title using the title and colour defined in the contract.",
+    "Allow integrators to feature categories, subcategories, products, CMS pages and external websites within the same section.",
+    "Display featured cards in the order supplied by the host website.",
+    "Display each featured card with its corresponding title, thumbnail and alternative text.",
+    "Allow visitors to navigate to the corresponding internal destination by selecting a featured card.",
+    "Open external destinations in a new browser tab when the card type is configured as external.",
+    "Allow visitors to browse featured cards using previous and next controls on mobile.",
+    "Adapt the navigation controls when switching between mobile and desktop screen sizes.",
+    "Hide the entire featured section when no cards are supplied."
+  ],
   "signals": {
     "consumes": [],
     "emits": []
