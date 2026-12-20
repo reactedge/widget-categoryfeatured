@@ -1,12 +1,10 @@
-import { renderToString } from 'react-dom/server';
-import type { WidgetConfig } from "../config/Config.ts";
-import { WidgetView } from "../view/WidgetView.tsx";
-import { WIDGET_ID } from "../config/Config.ts";
+import { renderToString } from "react-dom/server";
+import { WidgetComponent } from "../widget-ssr-component.tsx";
 
-export const renderHtml = (config: WidgetConfig): string => {
-    return renderToString(
-        <div className={`reactedge-${WIDGET_ID}`}>
-            <WidgetView contract={config} />
-        </div>
-    );
-};
+export const renderHtml = (
+    config: unknown,
+    _runtime?: unknown,
+    bootstrap?: unknown
+): string => renderToString(
+    <WidgetComponent contract={config} bootstrap={bootstrap} />
+);
