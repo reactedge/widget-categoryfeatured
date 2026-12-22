@@ -1,73 +1,38 @@
-import { parseBootstrap, parseConfig } from "./ConfigSchema.ts";
+import { parseBootstrap, parseConfig, type WidgetConfig as ParsedConfig } from "./ConfigSchema.ts";
 import type { WidgetActivity } from "@reactedge/framework/activity";
 
-export interface WidgetConfig {
-    readonly data: {
-        title: string;
-        cards: {
-            type: 'category' | 'subcategory' | 'product' | 'cms' | 'external';
-            title: string;
-            link: string;
-            thumbnail: string;
-            altText: string;
-        }[];
-    };
-
-    readonly settings: {
-        colour: string;
-    };
-}
+export type WidgetConfig = Readonly<ParsedConfig>;
 
 export const WIDGET_ID = 'categoryfeatured';
 
-/**
- * Validates the widget contract and returns an immutable configuration.
- *
- * The contract is treated as untrusted input and is validated before
- * being exposed to the React application.
- *
- * This function represents the trust boundary between the ReactEdge
- * runtime and the widget implementation for widgets that do not require
- * runtime integrations.
- *
- * @param rawContract - Widget contract supplied by the host platform.
- * @param activity - Optional activity logger used during bootstrap.
- * @returns An immutable widget configuration.
- * @throws When the widget contract is invalid.
- */
+export function readPreviewConfig(rawContract: unknown): WidgetConfig {
+    return Object.freeze(parseConfig(rawContract));
+}
+
+export function resolveCards(contract: WidgetConfig, bootstrap: unknown): WidgetConfig | null {
+    if (bootstrap === undefined) return contract;
+    if (!Array.isArray(bootstrap) || bootstrap.length === 0) return null;
+
+    const cards = parseBootstrap(bootstrap);
+    return Object.freeze({ ...contract, data: { ...contract.data, cards } });
+}
+
 export function readWidgetConfig(
     rawContract: unknown,
     bootstrap: unknown,
     activity?: WidgetActivity
 ): WidgetConfig | null {
     try {
-        const contract = parseConfig(rawContract);
-        if (!Array.isArray(bootstrap) || bootstrap.length === 0) return null;
-
-        const featured = parseBootstrap(bootstrap);
-
-        if (featured.length === 0) return null;
-        const resolved = {
-            ...contract,
-            data: { ...contract.data, cards: featured },
-        };
-
-        activity?.log(
-            'bootstrap',
-            'Config resolved',
-            resolved
-        );
-
-        return Object.freeze(resolved);
-
-    } catch (e) {
+        const config = resolveCards(readPreviewConfig(rawContract), bootstrap);
+        if (config) activity?.log('bootstrap', 'Config resolved', config);
+        return config;
+    } catch (error) {
         activity?.log(
             'bootstrap',
             'Invalid widget contract',
-            e instanceof Error ? e.message : e,
+            error instanceof Error ? error.message : error,
             'error'
         );
-
-        throw e;
+        throw error;
     }
 }
